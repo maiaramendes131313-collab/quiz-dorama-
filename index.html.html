@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Definitivo de Dorameiro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #fdf2f8; }
+        .correct { background-color: #d1fae5 !important; border-color: #059669 !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="max-w-xl w-full bg-white rounded-3xl shadow-xl p-8 border border-pink-100">
+        <h1 class="text-2xl font-bold text-pink-600 mb-6 text-center">Desafio Definitivo de Dorameiro</h1>
+        
+        <div id="question-area">
+            <p id="question-text" class="text-lg text-gray-800 mb-6 font-medium"></p>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <div id="feedback-area" class="hidden mt-6 p-4 rounded-xl border">
+            <p id="rationale-text" class="text-sm text-gray-700"></p>
+            <button id="next-btn" class="mt-4 w-full bg-pink-500 text-white py-2 rounded-lg hover:bg-pink-600 transition">Próxima Pergunta</button>
+        </div>
+
+        <div id="result-area" class="hidden text-center">
+            <h2 class="text-2xl font-bold text-pink-600">Quiz Finalizado!</h2>
+            <p id="final-score" class="text-xl my-4"></p>
+            <button onclick="location.reload()" class="bg-pink-500 text-white px-6 py-2 rounded-lg">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        // Dados do Quiz (Conteúdo integrado)
+        const quizData = [
+            {
+                "question": "Em um dorama, um personagem que é herdeiro de um império empresarial, muitas vezes arrogante mas solitário, representa qual tropos clássico?",
+                "options": [
+                    { "text": "Chaebol", "isCorrect": true, "rationale": "O Chaebol é o tropo clássico do herdeiro rico e muitas vezes arrogante que precisa de uma lição de humildade." },
+                    { "text": "Idol", "isCorrect": false, "rationale": "Um Idol é um cantor/celebridade, não necessariamente um herdeiro empresarial." },
+                    { "text": "Makjang", "isCorrect": false, "rationale": "Makjang refere-se ao estilo de drama, não ao personagem." },
+                    { "text": "Sagueuk", "isCorrect": false, "rationale": "Sagueuk é um drama de época." }
+                ]
+            },
+            {
+                "question": "Um personagem age de forma infantilmente fofa, usando voz fina e gestos exagerados para conquistar alguém. Que termo descreve esse comportamento?",
+                "options": [
+                    { "text": "Aegyo", "isCorrect": true, "rationale": "Aegyo é o termo para esse comportamento fofo e infantil, muitas vezes usado para conseguir algo ou demonstrar afeto." },
+                    { "text": "Skinship", "isCorrect": false, "rationale": "Skinship refere-se a contato físico." },
+                    { "text": "Bromance", "isCorrect": false, "rationale": "Bromance refere-se a amizade masculina intensa." },
+                    { "text": "Hallyu", "isCorrect": false, "rationale": "Hallyu é a onda coreana cultural." }
+                ]
+            },
+            {
+                "question": "Como podemos definir o conceito de 'Second Lead Syndrome'?",
+                "options": [
+                    { "text": "Quando o protagonista troca de personalidade.", "isCorrect": false, "rationale": "Não tem a ver com a personalidade do protagonista." },
+                    { "text": "Quando o espectador prefere o interesse amoroso que não ficará com a protagonista.", "isCorrect": true, "rationale": "É a clássica dor de cotovelo do espectador pelo 'segundo príncipe'." },
+                    { "text": "Quando o dorama tem apenas 2 episódios.", "isCorrect": false, "rationale": "O número de episódios não define isso." },
+                    { "text": "Quando há dois protagonistas vilões.", "isCorrect": false, "rationale": "Não define o foco no interesse amoroso." }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            document.getElementById('question-text').innerText = `${currentQuestion + 1}. ${q.question}`;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-3 border rounded-xl hover:bg-pink-50 transition text-left";
+                btn.innerText = opt.text;
+                btn.onclick = () => selectOption(btn, opt);
+                container.appendChild(btn);
+            });
+            document.getElementById('feedback-area').classList.add('hidden');
+        }
+
+        function selectOption(btn, option) {
+            const btns = document.querySelectorAll('#options-container button');
+            btns.forEach(b => b.disabled = true);
+            
+            if (option.isCorrect) {
+                btn.classList.add('correct');
+                score++;
+            } else {
+                btn.classList.add('incorrect');
+            }
+            
+            document.getElementById('rationale-text').innerText = option.rationale;
+            document.getElementById('feedback-area').classList.remove('hidden');
+        }
+
+        document.getElementById('next-btn').onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                document.getElementById('question-area').classList.add('hidden');
+                document.getElementById('feedback-area').classList.add('hidden');
+                document.getElementById('result-area').classList.remove('hidden');
+                document.getElementById('final-score').innerText = `Você acertou ${score} de ${quizData.length} perguntas!`;
+            }
+        };
+
+        loadQuestion();
+    </script>
+</body>
+</html>
